@@ -37,7 +37,12 @@ export const updateBlog = async (id, blog) => {
 };
 
 export const deleteBlog = async (id) => {
-  const response = await axios.delete(`${API_URL}/${id}`);
+  const response = await axios.delete(`${API_URL}/${id}`, {
+    data: {
+      role: "admin"
+    }
+  });
+
   return response.data;
 };
 

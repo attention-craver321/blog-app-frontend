@@ -6,12 +6,16 @@ import {
   deleteBlog,
 } from "../utils/storage";
 
-const emptyForm = { title: "", subtitle: "", content: "", readerPick: false };
-
 function Admin() {
   const [blogs, setBlogs] = useState([]);
-  const [form, setForm] = useState(emptyForm);
   const [editId, setEditId] = useState(null);
+  const [newBlog, setNewBlog] = useState({
+    title: "",
+    subtitle: "",
+    content: "",
+    readerPick: false,
+    role: "admin"
+  })
 
  useEffect(() => {
   getBlogs()
@@ -23,21 +27,25 @@ function Admin() {
     });
 }, []);
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setForm({ ...form, [name]: type === "checkbox" ? checked : value });
-  };
+const handleChange = (e) => {
+  const { name, value, type, checked } = e.target;
 
-  const handleSubmit = async (e) => {
+  setNewBlog({
+    ...newBlog,
+    [name]: type === "checkbox" ? checked : value
+  });
+};
+
+const handleSubmit = async (e) => {
   e.preventDefault();
 
   try {
     let savedBlog;
 
     if (editId !== null) {
-      savedBlog = await updateBlog(editId, form);
+      savedBlog = await updateBlog(editId, newBlog);
     } else {
-      savedBlog = await createBlog(form);
+      savedBlog = await createBlog(newBlog);
     }
 
     let updatedBlogs;
@@ -51,7 +59,7 @@ function Admin() {
     }
 
     // Only one Reader's Pick at a time
-    if (form.readerPick) {
+    if (newBlog.readerPick) {
       updatedBlogs = updatedBlogs.map((blog) =>
         blog.id === savedBlog.id
           ? blog
@@ -60,7 +68,15 @@ function Admin() {
     }
 
     setBlogs(updatedBlogs);
-    setForm(emptyForm);
+
+    setNewBlog({
+      title: "",
+      subtitle: "",
+      content: "",
+      readerPick: false,
+      role: "admin"
+    });
+
     setEditId(null);
 
   } catch (error) {
@@ -82,21 +98,31 @@ const handleDelete = async (id) => {
   }
 };
 
-  const handleEdit = (blog) => {
-    setForm({
-      title: blog.title,
-      subtitle: blog.subtitle,
-      content: blog.content,
-      readerPick: !!blog.readerPick,
-    });
-    setEditId(blog.id);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+const handleEdit = (blog) => {
+  setNewBlog({
+    title: blog.title,
+    subtitle: blog.subtitle,
+    content: blog.content,
+    readerPick: !!blog.readerPick,
+    role: "admin"
+  });
 
-  const cancelEdit = () => {
-    setEditId(null);
-    setForm(emptyForm);
-  };
+  setEditId(blog.id);
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+const cancelEdit = () => {
+  setEditId(null);
+
+  setNewBlog({
+    title: "",
+    subtitle: "",
+    content: "",
+    readerPick: false,
+    role: "admin"
+  });
+};
 
   return (
     <div className="container admin-container">
@@ -109,7 +135,7 @@ const handleDelete = async (id) => {
             type="text"
             name="title"
             placeholder="Blog Title"
-            value={form.title}
+            value={newBlog.title}
             onChange={handleChange}
             required
           />
@@ -117,7 +143,7 @@ const handleDelete = async (id) => {
             type="text"
             name="subtitle"
             placeholder="Blog Subtitle"
-            value={form.subtitle}
+            value={newBlog.subtitle}
             onChange={handleChange}
             required
           />
@@ -125,7 +151,7 @@ const handleDelete = async (id) => {
             name="content"
             placeholder="Write your blog content..."
             rows="8"
-            value={form.content}
+            value={newBlog.content}
             onChange={handleChange}
             required
           />
@@ -133,7 +159,7 @@ const handleDelete = async (id) => {
             <input
               type="checkbox"
               name="readerPick"
-              checked={form.readerPick}
+              checked={newBlog.readerPick}
               onChange={handleChange}
             />
             Feature as Reader's Pick
@@ -157,7 +183,7 @@ const handleDelete = async (id) => {
             <div>
               <h3>
                 {blog.title}
-                {blog.readerPick && " (Reader's Pick)"}
+                {blog.readerPick}
               </h3>
               <p>{blog.subtitle}</p>
             </div>
