@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate, Link, NavLink } from "react-router-dom";
+import { BASE_URL } from "../utils/storage";
 import axios from "axios";
 
 function Login() {
@@ -14,13 +15,13 @@ function Login() {
     e.preventDefault();
 
     try {
-      const response = await axios.post(
-        "http://localhost:8000/api/login",
-        {
-          username,
-          passwordHash: password
-        }
-      );
+     const response = await axios.post(
+  `${BASE_URL}/api/login`,
+  {
+    username,
+    passwordHash: password
+  }
+);
 
       // Store logged-in user information
       localStorage.setItem(

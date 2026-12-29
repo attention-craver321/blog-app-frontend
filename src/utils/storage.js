@@ -1,15 +1,14 @@
 
 const BLOG_KEY = "blogs";
-const API_URL = "http://localhost:8000/api/blogs";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/blogs`;
+export const BASE_URL = import.meta.env.VITE_API_URL;
 const AUTH_KEY = "isLoggedIn";
 
 // Get all blogs
 import axios from "axios";
 
 export const getBlogs = async () => {
-  const response = await axios.get(
-    "http://localhost:8000/api/blogs"
-  );
+  const response = await axios.get(API_URL);
 
   return Array.isArray(response.data)
     ? response.data
@@ -17,13 +16,9 @@ export const getBlogs = async () => {
 };
 
 export const getBlogById = async (id) => {
-
-  const response = await axios.get(
-    `http://localhost:8000/api/blogs/${id}`
-  );
+  const response = await axios.get(`${API_URL}/${id}`);
 
   return response.data;
-
 };
 
 export const createBlog = async (blog) => {
@@ -48,12 +43,16 @@ export const deleteBlog = async (id) => {
 
 
 // Login
-export const loginUser = (username, password) => {
-  if (username === "admin" && password === "admin123") {
-    localStorage.setItem(AUTH_KEY, "true");
-    return true;
-  }
-  return false;
+export const loginUser = async (username, password) => {
+  const response = await axios.post(
+    `${import.meta.env.VITE_API_URL}/api/login`,
+    {
+      username,
+      passwordHash: password
+    }
+  );
+
+  return response.data;
 };
 
 // Check login

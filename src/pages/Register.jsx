@@ -1,6 +1,6 @@
 import { loginUser } from "../utils/storage";
 
-
+import { BASE_URL } from "../utils/storage";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
@@ -24,29 +24,28 @@ function Register() {
 
     setErr("");
     setSuccess("");
-
-    try {
-      const response = await axios.post(
-        "http://localhost:8000/api/register",
-        {
-          username,
-          email,
-          passwordHash: password
-        }
-      );
-
-      setSuccess(response.data.message);
-
-      setTimeout(() => {
-        navigate("/login");
-      }, 1500);
-
-    } catch (err) {
-      setErr(
-        err.response?.data?.message ||
-        "Registration failed. Please try again."
-      );
+      try {
+  const response = await axios.post(
+    `${BASE_URL}/api/register`,
+    {
+      username,
+      email,
+      passwordHash: password
     }
+  );
+
+  setSuccess(response.data.message);
+
+  setTimeout(() => {
+    navigate("/login");
+  }, 1500);
+
+} catch (err) {
+  setErr(
+    err.response?.data?.message ||
+    "Registration failed. Please try again."
+  );
+}
   };
 
   return (
